@@ -1,6 +1,6 @@
 {
   "name": "plan-op",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Plan an entire operation without executing it: design spec, implementation plan, breakdown, and weak-model-proof task briefs written into the target repo.",
   "author": { "name": "falkcorp", "url": "https://github.com/falkcorp" },
   "homepage": "https://github.com/falkcorp/plan-op",

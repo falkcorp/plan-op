@@ -1,5 +1,5 @@
 <!-- file: templates/plan-op.local.example.md -->
-<!-- version: 0.1.1 -->
+<!-- version: 0.2.0 -->
 <!-- guid: a65a1ca2-5696-4e82-a2f9-7c48c3a0f796 -->
 <!-- last-edited: 2026-07-05 -->
 <!--
@@ -22,6 +22,7 @@ changelog_managed: false        # true when release-please/changesets/auto-chang
 headers: on                     # off = do not stamp version headers (foreign repos)
 write_fence: on                 # off = disable the PreToolUse plan-only fence
 worktrees: auto                 # auto | required | plain-branch
+gates: stop                     # stop | announce | auto — Gate 1/Gate 2 stop behavior. stop = hard STOP + wait (default). announce = present + veto window, proceed unless interrupted. auto = no pause (degrades to announce at Gate 1 so a mis-tier stays catchable). Autonomous operators usually want: gates: announce
 model_tiers:
   haiku_class: "<concrete cheap model id>"
   sonnet_class: "<concrete mid model id>"

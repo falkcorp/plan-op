@@ -1,5 +1,5 @@
 <!-- file: skills/plan-op/references/repo-detection.md -->
-<!-- version: 0.1.2 -->
+<!-- version: 0.2.0 -->
 <!-- guid: 6f633e63-90db-42b4-b115-8f048ed9384b -->
 <!-- last-edited: 2026-07-05 -->
 
@@ -141,6 +141,7 @@ changelog_managed: false          # true when release-please/changesets/auto-cha
 headers: on
 write_fence: on
 worktrees: auto                   # auto | required | plain-branch
+gates: stop                       # stop | announce | auto — Gate 1 (manifest) + Gate 2 (spec) behavior; default stop. announce = present + veto window, proceed unless interrupted. auto = proceed without pause (NOT honored for Gate 1, which degrades auto->announce so a mis-tier is still catchable).
 model_tiers:
   haiku_class: <cheap-mechanical-model-id>
   sonnet_class: <mid-logic-model-id>

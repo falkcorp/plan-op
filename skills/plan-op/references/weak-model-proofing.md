@@ -1,5 +1,5 @@
 <!-- file: skills/plan-op/references/weak-model-proofing.md -->
-<!-- version: 0.1.1 -->
+<!-- version: 0.2.0 -->
 <!-- guid: 0015e892-3e9f-4c48-ae88-b86bd5247329 -->
 <!-- last-edited: 2026-07-05 -->
 
@@ -39,18 +39,28 @@ executor that skips this edits the primary checkout — the single worst failure
   cd .worktrees/task-07-cache-guard
   ```
 
-## 3. Every line number gets a re-verify grep
+## 3. Every line number gets a re-verify grep — no bare line numbers, anywhere
 
-Line numbers drift — they are a starting point, not a guarantee. Every cited
+Line numbers drift — they are a starting point, not a guarantee. **Every** cited
 `file:line` is paired with a grep (run at planning time, provenance rule) that the
-executor re-runs before editing. Zero-hit at execution time means STOP and report.
+executor re-runs before editing. This is universal: it applies to the edit target
+AND to illustrative references you tell the executor to "copy verbatim" or "mirror"
+— a copy-from source drifts exactly like an edit target, and a weak model told to
+copy line 118 has no way to re-find it if the file changed. Zero-hit at execution
+time means STOP and report.
+
+Two ways to comply, both fine: anchor the line with a grep, or drop the line number
+entirely and cite by symbol name + grep (usually better for references — the symbol
+survives drift, the line number doesn't).
 
 - **BAD:** `Add the guard at internal/cache/warm.go:277.`
+- **BAD:** `Copy the invocation shape from internal/plugins/acoustid/backfill.go:118.` (a bare reference line number — no grep)
 - **GOOD:**
 
   ```bash
   # Re-verify these anchors — line numbers drift:
-  grep -n "func preloadAll" internal/cache/warm.go   # expected ~line 277, exactly 1 hit
+  grep -n "func preloadAll" internal/cache/warm.go              # edit target, ~line 277, 1 hit
+  grep -n "registry.RunItems" internal/plugins/acoustid/backfill.go   # copy-from source, >=1 hit
   ```
 
 ## 4. Reuse-don't-invent
@@ -125,17 +135,29 @@ Rubric: `skills/plan-op/references/ultracode-orchestration.md` §B.2.
 - **GOOD:** `Priority: P1 · Effort: S · Tier: Haiku-class (mechanical mirror of the
   existing sqlite handler) · Role: read-and-serialize · Depends on: TASK-03`
 
-## 10. Idempotency / Rollback
+## 10. Idempotency / Rollback — check direction matches task polarity
 
 Briefs get re-dispatched after partial runs. Every brief ends with a grep-based
 already-done check (run it first; if it hits, the task may be complete — verify
 acceptance instead of re-applying) and a rollback statement saying what `git revert`
 leaves intact.
 
-- **BAD:** (section absent)
-- **GOOD:** `Idempotency: grep -n "preloadGuard" internal/cache/warm.go — if this
-  hits, the change is already applied; run the acceptance checks instead. Rollback:
-  revert the single commit; no data or schema is touched, siblings unaffected.`
+**The already-done grep must point the right direction for the task's polarity** —
+this is where an additive template silently breaks a non-additive task:
+
+- **additive** (add a guard, a pool, a field): grep for the NEW thing's *presence*.
+  Done = the grep hits.
+- **removal** (delete a function/file, drop a call site): grep for the old thing's
+  *absence* (and any replacement's presence). Done = the grep does NOT hit. A
+  removal task that greps for the thing it removes reads "done" the moment it runs
+  and "not done" after it succeeds — backwards, and a guaranteed defect.
+- **transform / move** (relocate a helper, split a loop): grep for the symbol at its
+  NEW location + absence at the old.
+
+- **BAD (additive):** (section absent)
+- **BAD (removal):** `Idempotency: grep -n "backfillAcoustIDs" internal/server/acoustid_backfill.go` — the task deletes that file, so this can never confirm completion.
+- **GOOD (additive):** `Idempotency: grep -n "preloadGuard" internal/cache/warm.go — if this hits, the change is already applied; run the acceptance checks instead. Rollback: revert the single commit; no data or schema is touched, siblings unaffected.`
+- **GOOD (removal):** `Idempotency: ! test -f internal/server/acoustid_backfill.go && ! grep -rq "s.backfillAcoustIDs(" --include=*.go . — if both hold, the removal is already done; run acceptance instead. Rollback: revert the single commit to restore the file + its call site.`
 
 ## Brief-verifier fail checklist
 
@@ -145,7 +167,7 @@ and the verifier may flag them `(advisory)`, but they do not independently fail 
 brief. A brief FAILS verification if ANY fatal item hits:
 
 1. [ ] ⛔ START HERE block missing, or its path is a placeholder / wrong repo
-2. [ ] no re-verify grep block, or any cited line number lacks an anchor grep
+2. [ ] no re-verify grep block, or ANY cited `file:line` — edit target OR "copy-from"/"mirror" reference — lacks an anchor grep (no bare line numbers anywhere)
 3. [ ] critical protocol only linked, not inline (invariant 1) — *advisory*
 4. [ ] existing helpers/constants not named where reuse is expected (invariant 4) — *advisory*
 5. [ ] scope not framed additively and not an explicit signature-change task (invariant 5) — *advisory*
@@ -155,7 +177,7 @@ brief. A brief FAILS verification if ANY fatal item hits:
 8. [ ] any acceptance checkbox not independently checkable; or "tests green" /
        "headers bumped" missing (invariant 8)
 9. [ ] metadata line missing tier, capability role, or the one-line Why-tier (invariant 9) — *advisory*
-10. [ ] Idempotency/Rollback section missing or lacking the already-done grep (invariant 10)
+10. [ ] Idempotency/Rollback section missing or lacking the already-done grep; OR the already-done grep points the wrong direction for the task's polarity (a removal task that greps for the presence of what it removes) (invariant 10)
 11. [ ] commit block missing the conventional format or `{{COMMIT_TRAILER}}`
 12. [ ] gate command unresolved without the literal `GATE UNDETECTED — replace before
         dispatch` marker
