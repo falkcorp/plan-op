@@ -1,5 +1,5 @@
 <!-- file: docs/design/plan-op-design.md -->
-<!-- version: 0.1.2 -->
+<!-- version: 0.2.0 -->
 <!-- guid: cff07473-6b36-44a3-9407-48917b509045 -->
 <!-- last-edited: 2026-07-05 -->
 
@@ -140,6 +140,34 @@ re-litigation.
      the exact failure mode the plugin exists to end. One public plugin +
      per-repo `.claude/plan-op.local.md` profiles separates the invariant
      methodology from the repo-varying settings.
+
+### Revision 0.2.0 (2026-07-05) — first-real-run refinements
+
+The v0.1.0 dogfood run (a Tier-L concurrency-parallelization package, 34 files)
+surfaced four design gaps, each now closed:
+
+8. **Skeleton-first GENERATE** (`references/skeleton.md`) — the "compute the
+   collision matrix, never eyeball it" non-negotiable had no mechanism. A Tier-L
+   package repeats the matrix, task IDs, and waves across ~5 documents; authored
+   independently they drift. Now the GENERATE phase authors ONE skeleton (the
+   source of truth for every cross-referenced fact) and every document is a
+   projection of it. Rejected alternative: keep per-document authoring and rely on
+   the auditor to catch drift — reactive, and it caught real drift in the run.
+9. **Task polarity in idempotency** — the single task-brief template assumed
+   additive work; a delete/redirect task inherited an already-done grep that
+   searched the file it deletes (reads "done" forever). Idempotency direction now
+   follows a `polarity` field (additive → presence-grep; removal/transform →
+   absence-grep). Chosen over a full task-kind enum, which would be
+   domain-flavored and bloat the template.
+10. **No bare line numbers** — invariant 2 now bans unanchored `file:line`
+    citations *everywhere*, edit-target or "copy-from" reference alike. The run's
+    verifiers failed 4 briefs on an unanchored copy-source line; a reference drifts
+    exactly like an edit target, and the universal rule removes verifier ambiguity.
+11. **`gates:` profile flag** (`stop`|`announce`|`auto`, default `stop`) — Gate 1
+    and Gate 2 were unconditional hard STOPs, friction for autonomous operators.
+    `announce` keeps the veto window at near-zero friction. `auto` is deliberately
+    NOT honored at Gate 1 (manifest) — the last cheap moment to catch a mis-tier
+    before N files exist is worth keeping.
 
 ## State model
 

@@ -6,7 +6,7 @@ model: sonnet
 ---
 
 <!-- file: agents/brief-verifier.md -->
-<!-- version: 0.1.1 -->
+<!-- version: 0.2.0 -->
 <!-- guid: 7d9791a7-5eb3-4168-af49-7df833fb3d10 -->
 <!-- last-edited: 2026-07-05 -->
 
@@ -25,13 +25,13 @@ This agent enforces the **fatal subset** of the 10 invariants defined with worke
 Each is independently fatal — one hit fails the brief:
 
 1. **⛔ START HERE block missing**, or its worktree commands use a wrong repo path, a relative path, or an unfilled placeholder (`{{REPO_ABS_PATH}}`, `<repo>`). `$REPO` fails only if it is used without a preceding `REPO=<absolute path>` assignment in the same block, or if the assignment's value is still a placeholder (`{{REPO_ABS_PATH}}`, `<repo>`).
-2. **No "Re-verify these anchors" grep block**, or the brief cites any file:line number that has no corresponding grep command. Line numbers without a re-verify grep are guaranteed to drift into wrong-edit territory.
+2. **No "Re-verify these anchors" grep block**, or the brief cites ANY `file:line` number — the edit target OR an illustrative "copy this verbatim / mirror this" reference — that has no corresponding grep command. No bare line numbers anywhere: a copy-from reference drifts exactly like an edit target, and a weak model told to copy line 118 cannot re-find it if the file changed. Line numbers without a re-verify grep are guaranteed to drift into wrong-edit territory.
 3. **Any step requiring knowledge not in the brief**: an unstated helper location ("use the existing backoff helper" without its file), an unexplained domain rule ("group by the usual key"), a referenced convention that is not spelled out inline.
 4. **An acceptance criterion that is not independently checkable** — no command, grep, or file-existence test a cold session could run to verify it. "Code is clean" fails; "`grep -c 'withBackoff' internal/organizer/mover.go` returns ≥1" passes.
 5. **Missing anti-over-suppression / happy-path test case**: every brief that adds a filter/guard/veto/skip/dedupe or error-tolerance path must include a test asserting the NORMAL case still passes through. A brief that only tests "bad input is rejected" fails. A brief that adds no such path must state `Anti-over-suppression: N/A` explicitly — the explicit N/A passes; silence fails.
 6. **Commit message missing the required trailer or not in conventional-commit format** (`type(scope): description`).
 7. **How-to-test gate missing**, or containing an unresolved placeholder other than the one permitted literal marker `GATE UNDETECTED — replace before dispatch`. A fabricated-looking gate command that the brief gives no evidence for is also a failure — flag it for the coordinator to verify.
-8. **Idempotency/Rollback section absent** — the executor must be able to (a) detect via grep that the work is already done and (b) know how to revert.
+8. **Idempotency/Rollback section absent, OR its already-done grep points the wrong direction for the task's polarity** — the executor must be able to (a) detect via grep that the work is already done and (b) know how to revert. An additive task greps for the *presence* of the new thing; a removal/transform task greps for the *absence* of the old thing (+ the replacement's presence). A removal task whose already-done grep looks for the very thing it deletes is fatal — it reads "done" before the work and "not done" after, so it can never confirm completion.
 
 ## Output contract
 

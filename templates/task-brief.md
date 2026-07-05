@@ -1,9 +1,9 @@
 <!-- file: templates/task-brief.md -->
-<!-- version: 0.1.2 -->
+<!-- version: 0.2.0 -->
 <!-- guid: 7ca5eed1-cbad-4829-86b4-575716881c9e -->
 <!-- last-edited: 2026-07-05 -->
 <!--
-TEMPLATE task-brief. Placeholders: {{DATE}} {{UUID}} {{DOCS_ROOT}} {{WS}} {{NN}} {{SLUG}} {{TITLE}} {{SRC_ID}} {{REPO_ABS_PATH}} {{GATE_CMD}} {{COMMIT_TRAILER}} {{DEFAULT_BRANCH}}. Output: {{DOCS_ROOT}}/agent-tasks/{{WS}}/TASK-{{NN}}-{{SLUG}}.md. Must be executable by a cold weak model with ZERO other context — protocol inline, never linked-only. If no gate detected, How-to-test carries the literal 'GATE UNDETECTED — replace before dispatch'. When emitting: drop everything above the second file: header.
+TEMPLATE task-brief. Placeholders: {{DATE}} {{UUID}} {{DOCS_ROOT}} {{WS}} {{NN}} {{SLUG}} {{TITLE}} {{SRC_ID}} {{REPO_ABS_PATH}} {{GATE_CMD}} {{COMMIT_TRAILER}} {{DEFAULT_BRANCH}} {{POLARITY}}. Output: {{DOCS_ROOT}}/agent-tasks/{{WS}}/TASK-{{NN}}-{{SLUG}}.md. Must be executable by a cold weak model with ZERO other context — protocol inline, never linked-only. If no gate detected, How-to-test carries the literal 'GATE UNDETECTED — replace before dispatch'. NO bare line numbers: every cited file:line (edit target OR "copy this" reference) gets a re-verify grep. {{POLARITY}} (additive | removal | transform) drives the Idempotency-check direction (see the switch at the bottom). When emitting: drop everything above the second file: header.
 -->
 <!-- file: {{DOCS_ROOT}}/agent-tasks/{{WS}}/TASK-{{NN}}-{{SLUG}}.md -->
 <!-- version: 1.0.0 -->
@@ -88,4 +88,13 @@ STOP — report done with exact counts; the coordinator owns push/PR/merge.
 
 ## Idempotency / Rollback
 
-If <condition indicating already done>, this task is complete — verify with `grep -n "<anchor>" <file>`. Rollback = revert the commit; <what pre-existing behavior remains untouched>.
+<!-- {{POLARITY}} switch — the generator emits EXACTLY ONE of the three lines below, matching the task's polarity. The already-done grep MUST point the right direction, or it can never confirm completion (see weak-model-proofing.md invariant 10). -->
+
+<!-- Variant A — POLARITY=additive (adds a guard/pool/field): grep for PRESENCE of the new thing. -->
+If `grep -n "<new-symbol/anchor>" <file>` hits, this task is already applied — run the acceptance checks instead of re-applying. Rollback = revert the commit; <what pre-existing behavior remains untouched>.
+
+<!-- Variant B — POLARITY=removal (deletes a function/file/call site): grep for ABSENCE of the old thing. -->
+If `! test -f <deleted-file>` AND `grep -rn "<removed-symbol>" --include=*.<ext> .` returns 0 hits, the removal is already done — run acceptance instead. Rollback = revert the commit to restore <the file + its call site>; no data or schema is touched.
+
+<!-- Variant C — POLARITY=transform/move (relocates a helper, splits a loop): grep for the symbol at its NEW location + absence at the old. -->
+If `grep -n "<symbol>" <new-location>` hits AND `grep -n "<symbol>" <old-location>` returns 0, the move is already done — run acceptance instead. Rollback = revert the commit; <pre-existing behavior at the old site is restored>.

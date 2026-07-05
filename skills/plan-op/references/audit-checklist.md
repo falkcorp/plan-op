@@ -1,5 +1,5 @@
 <!-- file: skills/plan-op/references/audit-checklist.md -->
-<!-- version: 0.1.1 -->
+<!-- version: 0.2.0 -->
 <!-- guid: e20aa51b-2a69-4874-ad4f-77dc93232760 -->
 <!-- last-edited: 2026-07-05 -->
 
@@ -23,6 +23,11 @@ Background sections. Run each one at HEAD, exactly as written.
   hits ≤3, ideally 1.
 - Record `command → hit count` for every grep in the report; the counts are the
   evidence, not "anchors OK".
+- **FAIL** any brief containing a bare `file:line` citation with no matching re-verify
+  grep — scan for `\.(go|ts|py|rs|js|md):\d+` patterns in the brief body; every hit
+  must correspond to a grep in the Re-verify block, whether it is an edit target or a
+  "copy this / mirror this" reference. Bare reference line numbers drift exactly like
+  edit targets (weak-model-proofing.md invariant 2).
 
 ## 2. COLLISIONS
 

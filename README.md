@@ -1,5 +1,5 @@
 <!-- file: README.md -->
-<!-- version: 0.1.3 -->
+<!-- version: 0.2.0 -->
 <!-- guid: 7c7d5258-bb1d-4abe-b9ac-bf58a365863d -->
 <!-- last-edited: 2026-07-05 -->
 
@@ -178,6 +178,7 @@ changelog_managed: false        # true when release-please/changesets/auto-chang
 headers: on                     # off = do not stamp version headers (foreign repos)
 write_fence: on                 # off = disable the PreToolUse plan-only fence
 worktrees: auto                 # auto | required | plain-branch
+gates: stop                     # stop | announce | auto — Gate 1/Gate 2 stops. announce = veto window, no hard stop (good for autonomous work); auto = no pause (degrades to announce at Gate 1)
 model_tiers:
   haiku_class: "<concrete cheap model id>"
   sonnet_class: "<concrete mid model id>"
