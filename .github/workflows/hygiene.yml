@@ -1,0 +1,42 @@
+# file: .github/workflows/hygiene.yml
+# version: 0.1.1
+# guid: b8b4efd5-db4c-4922-9ae5-632f30117e4f
+# last-edited: 2026-07-05
+
+# Public-repo hygiene gate. Two checks:
+#   1. No private-infra strings anywhere in the tracked tree — this repo is
+#      public and its templates must be fully parameterized ($REPO,
+#      {{PLACEHOLDER}} forms), never carry real hosts, IPs, or user paths.
+#   2. Both plugin manifests parse as strict JSON.
+# This file excludes itself from the grep because it necessarily contains the
+# forbidden patterns as pattern text.
+
+name: hygiene
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: No private-infra strings
+        run: |
+          set -euo pipefail
+          if grep -rnE '172\.16\.|/Users/[a-z]+|/home/[a-z]+|lenserv|rpiserv|windows-gpu|jdfalk' . \
+              --exclude-dir=.git \
+              --exclude=hygiene.yml; then
+            echo "::error::Private-infra string found in the tree (matches above). Parameterize or remove it." >&2
+            exit 1
+          fi
+          echo "clean: no private-infra strings"
+
+      - name: Manifests are valid JSON
+        run: |
+          set -euo pipefail
+          python -m json.tool .claude-plugin/plugin.json > /dev/null
+          python -m json.tool .claude-plugin/marketplace.json > /dev/null
+          echo "clean: both manifests parse"

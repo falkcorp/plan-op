@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "plan-op",
+  "description": "Operation-planning pipeline for Claude Code: /plan-op turns one idea into a right-sized planning package.",
+  "owner": { "name": "falkcorp", "url": "https://github.com/falkcorp" },
+  "plugins": [
+    {
+      "name": "plan-op",
+      "description": "Plan everything, execute nothing: spec → plan → breakdown → weak-model-proof task briefs with gates and waves.",
+      "author": { "name": "falkcorp" },
+      "category": "development",
+      "source": ".",
+      "homepage": "https://github.com/falkcorp/plan-op"
+    }
+  ]
+}
